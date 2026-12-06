@@ -1,7 +1,18 @@
 <!doctype html>
+<!--
+  ==================================================================
+   ExplainedLab  |  https://explainedlab.nl
+   This website and its source code belong to ExplainedLab.
+   Copyright (c) 2026 ExplainedLab. All rights reserved.
+   Copying, reproducing or redistributing this code without
+   written permission is not allowed.
+  ==================================================================
+-->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="author" content="ExplainedLab" />
+    <meta name="copyright" content="ExplainedLab (explainedlab.nl)" />
 
     <!-- ===== SEO (Google, Bing) ===== -->
     <title>ExplainedLab - Science-Based Human Biology Research &amp; Performance</title>
@@ -153,7 +164,6 @@
         display: inline-block;
       }
       .btn:hover {
-        box-shadow: 0 0 22px color-mix(in srgb, var(--cy) 50%, transparent);
         transform: translateY(-1px);
       }
       .btn.o {
@@ -1074,7 +1084,6 @@
       .cc-fab:focus-visible {
         border-color: var(--cy);
         transform: scale(1.08) rotate(-10deg);
-        box-shadow: 0 0 24px color-mix(in srgb, var(--cy) 45%, transparent);
       }
       .cc-pop {
         position: absolute;
@@ -1343,6 +1352,13 @@
       11. App start (render, routing, keyboard shortcuts)
       */
       /* ========== 1. SETUP & STATE ========== */
+      /* Watermark shown in the browser console (DevTools) */
+      console.log(
+        "%cExplainedLab%c explainedlab.nl - this website and its code belong to ExplainedLab. All rights reserved.",
+        "background:#00d9ff;color:#04121f;font-weight:700;padding:3px 8px;border-radius:4px",
+        "color:#9db2cc;padding-left:6px",
+      );
+
       const SB_URL = "https://kiiczpjqifynjxczpqls.supabase.co",
         SB_KEY = "sb_publishable_ZQt3Ua8oi7pNPaAcFrBrIA_0oIx4gD-";
       const sb = supabase.createClient(SB_URL, SB_KEY);
