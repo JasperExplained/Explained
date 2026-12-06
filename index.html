@@ -93,6 +93,30 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scard{border:1px solid var(--eb);border-radius:10px;padding:10px;cursor:pointer;background:var(--ei)}.scard.on{border-color:var(--ea);box-shadow:0 0 0 1px var(--ea)}.scard small{color:var(--em)}.sw{display:flex;height:14px;border-radius:4px;overflow:hidden;margin-top:8px}.sw i{flex:1}
 @media(max-width:1000px){.eb{grid-template-columns:200px minmax(0,1fr) 270px}}
 @media(max-width:760px){.eb{grid-template-columns:1fr;grid-template-rows:55vh auto auto;overflow:auto}.lp,.rp{border:0;overflow:visible}.etop .ssl{display:none}}
+/* ===== cookies ===== */
+.cc-wrap{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;font:14px/1.5 var(--font)}
+.cc-fab{width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:.25s}
+.cc-fab:hover,.cc-wrap.open .cc-fab,.cc-fab:focus-visible{border-color:var(--cy);transform:scale(1.08) rotate(-10deg);box-shadow:0 0 24px color-mix(in srgb,var(--cy) 45%,transparent)}
+.cc-pop{position:absolute;right:0;bottom:100%;padding-bottom:12px;width:min(340px,calc(100vw - 36px));opacity:0;visibility:hidden;transform:translateY(8px);transition:.2s}
+.cc-wrap:hover .cc-pop,.cc-wrap:has(:focus-visible) .cc-pop,.cc-wrap.open .cc-pop{opacity:1;visibility:visible;transform:none}
+.cc-card{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.cc-card p{color:var(--mu);margin:10px 0;font-size:13px}
+.cc-h{display:flex;gap:12px;align-items:center}.cc-h small{display:block;color:var(--cy);font-size:12px}
+.cc-ic{flex:none;display:grid;place-items:center}
+.cc-ls{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.cc-ls li{display:flex;justify-content:space-between;font-size:13px;padding:6px 10px;background:var(--bg2);border-radius:8px}
+.cc-ls b.y{color:var(--cy)}.cc-ls b.n{color:var(--mu)}
+.cc-bt2{display:flex;gap:8px;flex-wrap:wrap}.cc-more{display:block;margin-top:12px;font-weight:600;font-size:13px}
+.cc-bn{display:none;position:fixed;left:calc(16px + env(safe-area-inset-left,0px));right:92px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:640px;z-index:89;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:14px/1.5 var(--font);gap:14px;flex-direction:column}
+.cc-bn.show{display:flex;animation:ccin .35s ease}
+@keyframes ccin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cc-bt{display:flex;gap:12px;align-items:flex-start}.cc-bt p{margin:2px 0 0;color:var(--mu);font-size:13px}.cc-ba{display:flex;gap:8px;flex-wrap:wrap}.cc-ba .btn{padding:8px 14px;font-size:14px}
+.cc-row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px}.cc-row p{margin:4px 0 0;color:var(--mu);font-size:14px}
+.cc-sw{position:relative;flex:none;width:48px;height:26px;display:block}.cc-sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;padding:0}
+.cc-sw span{position:absolute;inset:0;border-radius:99px;background:var(--bd);transition:.2s;pointer-events:none}.cc-sw span:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.cc-sw input:checked+span{background:var(--cy)}.cc-sw input:checked+span:after{transform:translateX(22px)}.cc-sw input:disabled{cursor:not-allowed}.cc-sw input:disabled+span{opacity:.55}.cc-sw input:focus-visible+span{outline:2px solid var(--cy);outline-offset:2px}
+.cc-tbl{overflow-x:auto;margin:1em 0}.cc-tbl table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}.cc-tbl td,.cc-tbl th{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}
+footer a{font-weight:600}
+@media(max-width:560px){.cc-bn{right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
 </style><style id="cu"></style></head><body class="sk">
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
@@ -308,6 +332,70 @@ ${CF.map(([c,l])=>cl(c,l)).join('')}
 <button class="ebtn wide" onclick="delete site.seasons[sSel];dirty();updPv();renderRight()">Reset ${esc(d.name)} to default</button>
 </div><p class="hint" style="margin-top:8px">Press Save (top right) to publish your changes.</p></div>`;return h}
 
+/* ---------- COOKIES ---------- */
+const CK='explained_cookie_consent',CKV=1,PK='explained_prefs';
+const CK_LOGO='<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path d="M32 4C17 4 4 16 4 32s13 28 28 28 28-13 28-28c0-2-.2-3.4-.5-4.6-5.5-.4-10-4.3-11.2-9.6-5.6-.6-9.8-5-10.6-10.2C36.5 4.9 34.3 4 32 4z" fill="#d9954a"/><path d="M32 4C17 4 4 16 4 32c0 3 .5 5.800 1.300 8.500C10 52 20 58 32 58c-9-6-14-16-12-26S26 8 32 4z" fill="#e8a95c" opacity=".55"/><circle cx="22" cy="24" r="4" fill="#5a3418"/><circle cx="36" cy="36" r="4.500" fill="#5a3418"/><circle cx="20" cy="42" r="3.500" fill="#5a3418"/><circle cx="44" cy="46" r="3" fill="#5a3418"/><circle cx="33" cy="20" r="2.500" fill="#5a3418"/><circle cx="50" cy="34" r="2.500" fill="#5a3418"/></svg>';
+const CK_CATS=[
+{k:'necessary',n:'Strictly necessary',ic:'🔒',lock:1,d:'Needed for the site to work: remembering your cookie choice and, for administrators only, keeping you signed in. These cannot be switched off.'},
+{k:'preferences',n:'Preferences',ic:'⚙️',d:'Remember display choices between visits, such as the sort order on the Research page.'},
+{k:'analytics',n:'Analytics',ic:'📊',d:'Anonymous visit statistics that help improve the site. No analytics tool is installed right now; this switch is ready for when one is added.'}];
+const CK_TBL=[
+['explained_cookie_consent','Cookie (first-party)','Strictly necessary','Stores your cookie choices so we do not ask you again.','6 months'],
+['explained_prefs','Cookie (first-party)','Preferences','Remembers your chosen sort order. Only set if you allow Preferences.','12 months'],
+['sb-…-auth-token','Local storage (Supabase)','Strictly necessary','Keeps site administrators signed in. Only created when an admin logs in; regular visitors never receive it.','Until logout']];
+
+const cc=(()=>{
+const rdc=n=>{const m=document.cookie.split('; ').find(x=>x.startsWith(n+'='));if(!m)return null;try{return JSON.parse(decodeURIComponent(m.slice(n.length+1)))}catch(e){return null}};
+const wr=(n,v,d)=>{document.cookie=n+'='+encodeURIComponent(v)+';max-age='+d*86400+';path=/;SameSite=Lax'+(location.protocol=='https:'?';Secure':'')};
+const rm=n=>{document.cookie=n+'=;max-age=0;path=/;SameSite=Lax'};
+let st=rdc(CK);if(st&&st.v!==CKV)st=null;
+let root,wrap,bn,pop;
+const has=k=>k=='necessary'||!!(st&&st[k]);
+const label=()=>!st?'No choice made yet':st.preferences&&st.analytics?'All cookies accepted':!st.preferences&&!st.analytics?'Necessary cookies only':'Custom choices';
+const pref=(k,v)=>{if(!has('preferences'))return;const o=rdc(PK)||{};o[k]=v;wr(PK,JSON.stringify(o),365)};
+const prefGet=k=>(rdc(PK)||{})[k];
+function syncPage(msg){['preferences','analytics'].forEach(k=>{const i=$('#cc-'+k);if(i)i.checked=has(k)});const s=$('#cc-stat');if(s)s.textContent=label();const m=$('#cc-msg');if(m)m.textContent=msg||''}
+function ui(){if(!root)return;const hide=location.hash=='#admin-editor';root.style.display=hide?'none':'';
+bn.classList.toggle('show',!st&&!hide&&location.hash!='#cookies');
+pop.innerHTML=`<div class="cc-card"><div class="cc-h"><span class="cc-ic">${CK_LOGO}</span><div><b>Cookies on ${esc(raw('name'))}${esc(raw('accent'))}</b><small>${label()}</small></div></div>
+<p>Cookies are small text files that a website stores in your browser. We keep them to a minimum: one to remember your choice, plus optional ones for preferences and analytics.</p>
+<ul class="cc-ls">${CK_CATS.map(c=>`<li><span>${c.ic} ${c.n}</span><b class="${has(c.k)?'y':'n'}">${has(c.k)?'On':'Off'}</b></li>`).join('')}</ul>
+<div class="cc-bt2"><button class="btn s" onclick="cc.all()">Accept all</button><button class="btn s o" onclick="cc.none()">Necessary only</button></div>
+<a class="cc-more" href="#cookies" onclick="cc.close()">Read the full cookie policy →</a></div>`}
+function save(p,a,msg){st={v:CKV,preferences:!!p,analytics:!!a,t:new Date().toISOString().slice(0,10)};wr(CK,JSON.stringify(st),180);
+if(st.preferences)pref('sort',sort);else rm(PK);
+/* Hook: load your analytics script here when has('analytics') is true */
+document.dispatchEvent(new CustomEvent('cookie-consent',{detail:st}));ui();syncPage(msg||'✓ Your choices have been saved.')}
+function mount(){root=document.createElement('div');root.id='cc-root';
+root.innerHTML=`<div class="cc-bn" role="dialog" aria-label="Cookie consent"><div class="cc-bt"><span class="cc-ic">${CK_LOGO}</span><div><b>We use cookies</b><p>We use a few cookies to make the site work and, only if you agree, to remember your preferences and understand how the site is used. <a href="#cookies">Cookie policy</a></p></div></div><div class="cc-ba"><button class="btn" onclick="cc.all()">Accept all</button><button class="btn o" onclick="cc.none()">Necessary only</button><a class="btn o" href="#cookies">Customize</a></div></div>
+<div class="cc-wrap"><div class="cc-pop"></div><button class="cc-fab" type="button" aria-label="Cookie information and settings" onclick="cc.tog()">${CK_LOGO}</button></div>`;
+document.body.appendChild(root);bn=root.querySelector('.cc-bn');wrap=root.querySelector('.cc-wrap');pop=root.querySelector('.cc-pop');
+document.addEventListener('click',e=>{if(wrap&&!wrap.contains(e.target))wrap.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&wrap){wrap.classList.remove('open');if(wrap.contains(document.activeElement))document.activeElement.blur()}});
+addEventListener('hashchange',()=>setTimeout(ui,0));ui()}
+if(has('preferences')){const s=prefGet('sort');if(s=='new'||s=='old')sort=s}
+return{has,label,pref,prefGet,mount,ui,
+all:()=>save(1,1),none:()=>save(0,0),
+page:()=>{const p=$('#cc-preferences'),a=$('#cc-analytics');save(p&&p.checked,a&&a.checked)},
+reset:()=>{rm(CK);rm(PK);st=null;ui();syncPage('Consent withdrawn. Optional cookies were deleted.')},
+tog:()=>wrap.classList.toggle('open'),close:()=>{wrap.classList.remove('open');if(document.activeElement)document.activeElement.blur()}}})();
+cc.mount();
+
+function cookiePage(){const e=raw('email');
+const row=c=>`<div class="cc-row"><div><b>${c.ic} ${c.n}</b><p>${c.d}</p></div><label class="cc-sw" title="${c.n}"><input type="checkbox" id="cc-${c.k}" ${c.lock||cc.has(c.k)?'checked':''} ${c.lock?'disabled':''}><span></span></label></div>`;
+return `<section class="sec"><div class="w art"><h1>Cookie Policy</h1><p class="meta"><span>Last updated 6 December 2026</span></p>
+<div class="body"><h2>What are cookies?</h2><p>Cookies are small text files that a website stores in your browser. Similar technologies, such as local storage, work in much the same way. They help a site remember who you are or what you chose, and some are essential for it to work at all.</p>
+<h2>What we use</h2><div class="cc-tbl"><table><tr><th>Name</th><th>Type</th><th>Category</th><th>Purpose</th><th>Lifetime</th></tr>${CK_TBL.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>
+<p>We do not use advertising or cross-site tracking cookies, and we do not sell your data.</p>
+<h2>Third-party services</h2><ul><li><b>Supabase</b> stores and delivers the research content and handles administrator sign-in.</li><li><b>Google Fonts</b> and <b>jsDelivr</b> deliver fonts and code libraries. Like any web request, this lets those providers see your IP address.</li></ul>
+<h2>Your choices</h2><p>Switch optional categories on or off below. You can change your mind at any time, and you can also reach this page from the cookie icon in the bottom-right corner.</p></div>
+${CK_CATS.map(row).join('')}
+<p class="body">Current status: <b id="cc-stat">${cc.label()}</b></p>
+<div class="bar" style="margin:10px 0"><button class="btn" onclick="cc.page()">Save my choices</button><button class="btn o" onclick="cc.all()">Accept all</button><button class="btn o" onclick="cc.none()">Necessary only</button><button class="btn s d" style="align-self:center" onclick="cc.reset()">Withdraw consent</button></div>
+<p class="body" id="cc-msg" style="color:var(--cy);min-height:1.6em"></p>
+<div class="body"><h2>Controlling cookies in your browser</h2><p>Most browsers let you view, block or delete cookies in their settings. Blocking all cookies may stop some parts of the site from working, and you may be asked for your choice again.</p>
+<h2>Contact</h2><p>${e?`Questions about this policy? Email <a href="mailto:${esc(e)}">${esc(e)}</a>.`:'Contact details coming soon.'}</p></div>
+<br><a class="btn o" href="#home">← Back to site</a></div></section>`}
 /* ---------- PUBLIC SITE ---------- */
 const lg=()=>`<div class="logo" onclick="go('home')">${tx('name')}<b>${tx('accent')}</b></div>`;
 const go=h=>{location.hash=h};
@@ -319,12 +407,13 @@ if(!s.error){loaded=true;if(s.data&&s.data.value){site={...s.data.value};ns()}}h
 function card(r){return `<div class="card" onclick="go('r-${r.id}')"><div class="th" style="${r.cover?`background-image:url('${esc(r.cover)}')`:''}"></div><div class="cb"><div class="meta"><span class="tag">${esc(r.cat)||tx('general')}</span><span>${fd(r.date)}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.desc)}</p><span class="btn s o" style="align-self:flex-start">${tx('read_btn')}</span></div></div>`}
 const none=t=>`<div class="empty">${t}</div>`;
 function nav(h){const a=(k,t)=>`<a class="l ${h==k?'on':''}" href="#${k}">${t}</a>`;return `<nav><div class="w">${lg()}<span class="sp"></span>${a('home',tx('nav_home'))}${a('research',tx('nav_research'))}${a('about',tx('nav_about'))}${a('contact',tx('nav_contact'))}<a class="btn s" href="#${isAdmin?'admin':'login'}">${isAdmin?tx('nav_dash'):tx('nav_login')}</a></div></nav>`}
-const foot=()=>`<footer><div class="w"><span class="badge" style="margin:0">${tx('foot_l')}</span><span>${tx('foot_r')}</span></div></footer>`;
-function archive(list){const f=sorted(list.filter(r=>(!cat||r.cat==cat)&&(!q||((r.title||'')+(r.desc||'')).toLowerCase().includes(q.toLowerCase()))));const s=f.slice(0,PAGE*pg);return `<div class="bar"><input id="q" placeholder="${tx('search_ph')}" value="${esc(q)}" oninput="q=this.value;pg=1;sch()"><select onchange="sort=this.value;render()"><option value="new" ${sort=='new'?'selected':''}>${tx('sort_new')}</option><option value="old" ${sort=='old'?'selected':''}>${tx('sort_old')}</option></select></div><div class="chips" style="margin-bottom:22px"><button class="chip ${cat?'':'on'}" onclick="cat='';pg=1;render()">${tx('all')}</button>${cats.map((c,i)=>`<button class="chip ${cat==c?'on':''}" onclick="cat=cats[${i}];pg=1;render()">${esc(c)}</button>`).join('')}</div>${s.length?`<div class="grid">${s.map(card).join('')}</div>`:none(tx('none'))}${f.length>s.length?`<p style="text-align:center;margin-top:26px"><button class="btn o" onclick="pg++;render()">${tx('load_more')}</button></p>`:''}`}
+const foot=()=>`<footer><div class="w"><span class="badge" style="margin:0">${tx('foot_l')}</span><a href="#cookies">Cookie Policy</a><span>${tx('foot_r')}</span></div></footer>`;
+function archive(list){const f=sorted(list.filter(r=>(!cat||r.cat==cat)&&(!q||((r.title||'')+(r.desc||'')).toLowerCase().includes(q.toLowerCase()))));const s=f.slice(0,PAGE*pg);return `<div class="bar"><input id="q" placeholder="${tx('search_ph')}" value="${esc(q)}" oninput="q=this.value;pg=1;sch()"><select onchange="sort=this.value;cc.pref('sort',sort);render()"><option value="new" ${sort=='new'?'selected':''}>${tx('sort_new')}</option><option value="old" ${sort=='old'?'selected':''}>${tx('sort_old')}</option></select></div><div class="chips" style="margin-bottom:22px"><button class="chip ${cat?'':'on'}" onclick="cat='';pg=1;render()">${tx('all')}</button>${cats.map((c,i)=>`<button class="chip ${cat==c?'on':''}" onclick="cat=cats[${i}];pg=1;render()">${esc(c)}</button>`).join('')}</div>${s.length?`<div class="grid">${s.map(card).join('')}</div>`:none(tx('none'))}${f.length>s.length?`<p style="text-align:center;margin-top:26px"><button class="btn o" onclick="pg++;render()">${tx('load_more')}</button></p>`:''}`}
 let t;function sch(){clearTimeout(t);t=setTimeout(()=>{const p=$('#q').selectionStart;render();const i=$('#q');if(i){i.focus();i.setSelectionRange(p,p)}},250)}
 function pubPage(h){const s=sorted(pub),th=site.th;
 if(h=='home'){const hi=th.heroImg?`background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('${encodeURI(th.heroImg).replace(/'/g,'%27')}');background-size:cover;background-position:center`:'';
 return `<section class="hero" style="${hi}"><div class="w">${th.noBadge?'':`<span class="badge">${bdg()}</span>`}<h1>${tx('h1a')} <em>${tx('h1b')}</em> ${tx('h1c')}</h1><p>${tx('hero_p')}</p><br><a class="btn" href="#research">${tx('hero_btn')}</a></div></section>${th.noLatest?'':`<section class="sec"><div class="w"><h2>${tx('latest_h')}</h2>${loadErr?none('Could not load research: '+esc(loadErr)):s.length?`<div class="grid">${s.slice(0,6).map(card).join('')}</div>`:none(tx('latest_empty'))}</div></section>`}${raw('x_h')||raw('x_p')?`<section class="sec"><div class="w"><h2>${tx('x_h')}</h2><p class="body" style="white-space:pre-line">${tx('x_p')}</p></div></section>`:''}`}
+if(h=='cookies')return cookiePage();
 if(h=='research')return `<section class="sec"><div class="w"><h1>${tx('arch_h')}</h1>${archive(pub)}</div></section>`;
 if(h=='about')return `<section class="sec"><div class="w art"><h1>${tx('about_h')}</h1><p class="body" style="white-space:pre-line">${tx('about')}</p></div></section>`;
 if(h=='contact'){const e=raw('email');return `<section class="sec"><div class="w art"><h1>${tx('contact_h')}</h1><p class="body">${e?`${tx('contact_pre')} <a href="mailto:${esc(e)}">${esc(e)}</a>.`:tx('contact_none')}</p></div></section>`}
@@ -366,7 +455,7 @@ const adm=h=='login'||h.startsWith('admin'),edt=h=='admin-editor'&&isAdmin;
 if(!edt)pvS=null;
 if(h=='login'||(h.startsWith('admin')&&!isAdmin))b=nav(h)+login();else if(edt)b=editorShell();else if(h.startsWith('admin'))b=nav(h)+admin(h);else b=nav(h)+(pubPage(h)||pubPage('home'))+foot();
 theme(document.documentElement,adm?{}:effTh());$('#cu').textContent=adm?'':(site.css||'')+'\n'+elCss('');
-document.title=raw('name')+raw('accent');app.innerHTML=b;fxSync(document.body,adm?null:curS(),true);if(edt)initEditor()}
+document.title=raw('name')+raw('accent');app.innerHTML=b;fxSync(document.body,adm?null:curS(),true);if(edt)initEditor();cc.ui()}
 window.addEventListener('hashchange',()=>{pg=1;render();scrollTo(0,0)});
 window.addEventListener('resize',()=>{if($('#sbox'))drawSel()});
 window.addEventListener('beforeunload',e=>{if(isDirty){e.preventDefault();e.returnValue=''}});
