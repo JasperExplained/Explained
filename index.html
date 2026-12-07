@@ -14,9 +14,6 @@
     <meta name="author" content="ExplainedLab" />
     <meta name="copyright" content="ExplainedLab (explainedlab.nl)" />
 
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5660685960661703"
-     crossorigin="anonymous"></script>
-    
     <!-- ===== SEO (Google, Bing) ===== -->
     <title>ExplainedLab - Science-Based Human Biology Research &amp; Performance</title>
     <meta
@@ -202,6 +199,36 @@
       .hero h1 em {
         color: var(--cy);
         font-style: normal;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+      }
+      /* Full stop after the animated word (hidden while the word is empty) */
+      .hero h1 em::after {
+        content: ".";
+      }
+      .hero h1 em:empty::after {
+        content: none;
+      }
+      /* Typing cursor for the animated hero word */
+      .tw-caret {
+        display: inline-block;
+        width: 0.06em;
+        height: 0.85em;
+        margin-left: 0.08em;
+        vertical-align: -0.06em;
+        background: var(--cy);
+        animation: twblink 1s steps(1) infinite;
+      }
+      @keyframes twblink {
+        50% {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tw-caret {
+          animation: none;
+        }
       }
       .hero p {
         color: var(--mu);
@@ -2973,6 +3000,60 @@ ${ckCats().map(row).join("")}
           }
         }, 250);
       }
+      /* ----- Hero typing effect: "Explained" typed, deleted and retyped in other languages ----- */
+      const TW_WORDS = [
+        ["Explained", "en"],
+        ["Uitgelegd", "nl"],
+        ["Erklärt", "de"],
+        ["Expliqué", "fr"],
+        ["Explicado", "es"],
+        ["Spiegato", "it"],
+        ["Açıklandı", "tr"],
+        ["Förklarat", "sv"],
+        ["Wyjaśnione", "pl"],
+        ["Объяснено", "ru"],
+        ["解释", "zh"],
+        ["説明", "ja"],
+        ["설명됨", "ko"],
+        ["समझाया गया", "hi"],
+      ];
+      // Split into visible characters (keeps accents and Hindi/Korean clusters intact)
+      const TW_SEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+      const TW_CHARS = TW_WORDS.map(([w]) => (TW_SEG ? Array.from(TW_SEG.segment(w), (s) => s.segment) : Array.from(w)));
+      let twI = 0, // current word
+        twN = TW_CHARS[0].length, // characters currently shown
+        twDel = false; // true while deleting
+      function twText() {
+        return TW_CHARS[twI].slice(0, twN).join("");
+      }
+      function twTick() {
+        const len = TW_CHARS[twI].length;
+        let wait;
+        if (!twDel) {
+          if (twN < len) {
+            twN++;
+            wait = 100 + Math.random() * 70; // typing speed
+          } else {
+            twDel = true;
+            wait = 1800; // pause on the finished word
+          }
+        } else if (twN > 0) {
+          twN--;
+          wait = 50; // deleting speed
+        } else {
+          twDel = false;
+          twI = (twI + 1) % TW_WORDS.length;
+          wait = 400; // pause before the next language
+        }
+        const el = $("#tw");
+        if (el) {
+          el.textContent = twText();
+          el.lang = TW_WORDS[twI][1];
+        }
+        setTimeout(twTick, wait);
+      }
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(twTick, 1800);
+
       function pubPage(h) {
         const s = sorted(pub),
           th = site.th;
@@ -2980,7 +3061,7 @@ ${ckCats().map(row).join("")}
           const hi = th.heroImg
             ? `background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('${encodeURI(th.heroImg).replace(/'/g, "%27")}');background-size:cover;background-position:center`
             : "";
-          return `<section class="hero" style="${hi}"><div class="w">${th.noBadge ? "" : `<span class="badge">${bdg()}</span>`}<h1>${tx("h1a")} <em>${tx("h1b")}</em> ${tx("h1c")}</h1><p>${tx("hero_p")}</p><br><a class="btn" href="#research">${tx("hero_btn")}</a></div></section>${th.noLatest ? "" : `<section class="sec"><div class="w"><h2>${tx("latest_h")}</h2>${loadErr ? none("Could not load research: " + esc(loadErr)) : s.length ? `<div class="grid">${s.slice(0, 6).map(card).join("")}</div>` : none(tx("latest_empty"))}</div></section>`}${raw("x_h") || raw("x_p") ? `<section class="sec"><div class="w"><h2>${tx("x_h")}</h2><p class="body" style="white-space:pre-line">${tx("x_p")}</p></div></section>` : ""}`;
+          return `<section class="hero" style="${hi}"><div class="w">${th.noBadge ? "" : `<span class="badge">${bdg()}</span>`}<h1 aria-label="Explained"><em id="tw" aria-hidden="true">${twText()}</em><span class="tw-caret" aria-hidden="true"></span></h1><p>${tx("hero_p")}</p><br><a class="btn" href="#research">${tx("hero_btn")}</a></div></section>${th.noLatest ? "" : `<section class="sec"><div class="w"><h2>${tx("latest_h")}</h2>${loadErr ? none("Could not load research: " + esc(loadErr)) : s.length ? `<div class="grid">${s.slice(0, 6).map(card).join("")}</div>` : none(tx("latest_empty"))}</div></section>`}${raw("x_h") || raw("x_p") ? `<section class="sec"><div class="w"><h2>${tx("x_h")}</h2><p class="body" style="white-space:pre-line">${tx("x_p")}</p></div></section>` : ""}`;
         }
         if (h == "cookies") return cookiePage();
         if (h == "research")
