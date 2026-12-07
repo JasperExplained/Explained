@@ -139,6 +139,83 @@
       .logo b {
         color: var(--cy);
       }
+      .lang {
+        position: relative;
+      }
+      .lang-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg2);
+        color: var(--tx);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 6px 10px;
+        font: 600 13px var(--font);
+        cursor: pointer;
+      }
+      .lang-btn:hover,
+      .lang.open .lang-btn {
+        border-color: var(--cy);
+      }
+      .lang-c {
+        font-size: 10px;
+        color: var(--mu);
+      }
+      .flag {
+        display: inline-block;
+        width: 24px;
+        height: 16px;
+        border-radius: 3px;
+        overflow: hidden;
+        flex: none;
+        box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35);
+      }
+      .flag svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .lang-m {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        z-index: 10;
+        margin: 0;
+        padding: 6px;
+        list-style: none;
+        min-width: 180px;
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+      .lang.open .lang-m {
+        display: block;
+      }
+      .lang-m li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: var(--tx);
+        font: 600 14px var(--font);
+        cursor: pointer;
+      }
+      .lang-m li:hover,
+      .lang-m li:focus-visible,
+      .lang-m li.on {
+        background: var(--bg2);
+        color: var(--cy);
+        outline: none;
+      }
+      @media (max-width: 560px) {
+        .lang-n {
+          display: none;
+        }
+      }
       nav a.l {
         color: var(--mu);
         font-weight: 600;
@@ -1416,7 +1493,7 @@
           );
       const fd = (d) =>
         d
-          ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", {
+          ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString(LOCALES[langNow()] || "en-GB", {
               day: "numeric",
               month: "short",
               year: "numeric",
@@ -1616,12 +1693,237 @@
       const DEF = Object.fromEntries(F.map((f) => [f[1], f[3]])),
         LEG = ["name", "about", "email"];
       const raw = (k) => site.t[k] ?? (LEG.includes(k) ? site[k] : undefined) ?? DEF[k];
+      /* ========== LANGUAGE SWITCHER ========== */
+      /* Add a language: put it in LANGS, LOCALES and TR (copy the "nl" block and translate it).
+         Any key missing from a language automatically falls back to English. */
+      const LANGS = { en: "English", nl: "Nederlands", de: "Deutsch", fr: "Français", es: "Español" },
+        LOCALES = { en: "en-GB", nl: "nl-NL", de: "de-DE", fr: "fr-FR", es: "es-ES" };
+      const UI_EN = {
+        ck_l_none: "No choice made yet",
+        ck_l_all: "All cookies accepted",
+        ck_l_nec: "Necessary cookies only",
+        ck_l_cus: "Custom choices",
+        ck_saved: "Your choices have been saved.",
+        ck_withdrawn: "Consent withdrawn. Optional cookies were deleted.",
+        nf: "Research not found.",
+        lang_aria: "Language",
+      };
+      const TR = {
+        nl: {
+          nav_home: "Home", nav_research: "Onderzoek", nav_about: "Over ons", nav_contact: "Contact",
+          nav_login: "Beheerder inloggen", nav_dash: "Dashboard",
+          badge: "ONDERZOEKSPLATFORM", h1a: "Onderzoek.", h1b: "Begrijp.", h1c: "Verbeter.",
+          hero_p: "{name}{accent} publiceert onderzoek en educatieve rapporten waarmee je de wetenschap begrijpt en het bewijs ontdekt.",
+          hero_btn: "Bekijk onderzoek",
+          latest_h: "Nieuwste onderzoek", latest_empty: "Er is nog geen onderzoek gepubliceerd.",
+          arch_h: "Onderzoeksarchief", search_ph: "Zoek onderzoek…", sort_new: "Nieuwste eerst", sort_old: "Oudste eerst",
+          all: "Alles", load_more: "Meer laden", none: "Geen onderzoek gevonden.", read_btn: "Lees onderzoek", general: "Algemeen",
+          back: "← Terug naar onderzoek", published: "Gepubliceerd", updated: "Bijgewerkt",
+          dl_h: "Download het volledige rapport", refs_h: "Bronnen & referenties", back2: "Terug naar onderzoek",
+          about_h: "Over ons",
+          about: "Begrijp de wetenschap. Ontdek het bewijs. {name}{accent} is een publicatieplatform voor onderzoek, gewijd aan duidelijke, evidence-based rapporten.",
+          contact_h: "Contact", contact_pre: "Je bereikt ons via", contact_none: "Contactgegevens volgen binnenkort.",
+          foot_l: "ONDERZOEKSPLATFORM", foot_r: "Onderzoek. Wetenschap. Kennis. · SINDS 2026", foot_cookie: "Cookiebeleid",
+          ck_b_h: "Wij gebruiken cookies",
+          ck_b_p: "We gebruiken een paar cookies om de site te laten werken en, alleen als je akkoord gaat, om je voorkeuren te onthouden en te begrijpen hoe de site wordt gebruikt.",
+          ck_b_link: "Cookiebeleid", ck_b_all: "Alles accepteren", ck_b_nec: "Alleen noodzakelijke", ck_b_cus: "Aanpassen",
+          ck_p_h: "Cookies op {name}{accent}",
+          ck_p_p: "Cookies zijn kleine tekstbestanden die een website in je browser opslaat. We houden ze tot een minimum beperkt: één om je keuze te onthouden, plus optionele voor voorkeuren en analyse.",
+          ck_p_on: "Aan", ck_p_off: "Uit", ck_p_all: "Alles accepteren", ck_p_nec: "Alleen noodzakelijke",
+          ck_p_link: "Lees het volledige cookiebeleid →",
+          ck_c1_n: "Strikt noodzakelijk",
+          ck_c1_d: "Nodig om de site te laten werken: het onthouden van je cookiekeuze en, alleen voor beheerders, ingelogd blijven. Deze kunnen niet worden uitgeschakeld.",
+          ck_c2_n: "Voorkeuren",
+          ck_c2_d: "Onthoudt weergavekeuzes tussen bezoeken, zoals de sorteervolgorde op de onderzoekspagina en je taalkeuze.",
+          ck_c3_n: "Analyse",
+          ck_c3_d: "Anonieme bezoekstatistieken om de site te verbeteren. Er is op dit moment geen analysetool geïnstalleerd; deze schakelaar is klaar voor wanneer er een wordt toegevoegd.",
+          ck_h: "Cookiebeleid", ck_upd: "Laatst bijgewerkt op 6 december 2026",
+          ck_what_h: "Wat zijn cookies?",
+          ck_what_p: "Cookies zijn kleine tekstbestanden die een website in je browser opslaat. Vergelijkbare technieken, zoals local storage, werken vrijwel hetzelfde. Ze helpen een site te onthouden wie je bent of wat je hebt gekozen, en sommige zijn onmisbaar om de site te laten werken.",
+          ck_use_h: "Wat wij gebruiken",
+          ck_thead: "Naam | Type | Categorie | Doel | Bewaartermijn",
+          ck_table: "explained_cookie_consent | Cookie (eerste partij) | Strikt noodzakelijk | Slaat je cookiekeuzes op zodat we er niet opnieuw naar vragen. | 6 maanden\nexplained_prefs | Cookie (eerste partij) | Voorkeuren | Onthoudt je gekozen sorteervolgorde en taal. Wordt alleen geplaatst als je Voorkeuren toestaat. | 12 maanden\nsb-…-auth-token | Local storage (Supabase) | Strikt noodzakelijk | Houdt beheerders ingelogd. Wordt alleen aangemaakt wanneer een beheerder inlogt; gewone bezoekers krijgen dit nooit. | Tot uitloggen",
+          ck_use_p: "Wij gebruiken geen advertentie- of websiteoverstijgende trackingcookies en verkopen je gegevens niet.",
+          ck_third_h: "Diensten van derden",
+          ck_third: "Supabase: slaat de onderzoeksinhoud op, levert deze uit en verzorgt het inloggen van beheerders.\nGoogle Fonts en jsDelivr: leveren lettertypen en codebibliotheken. Zoals bij elk webverzoek kunnen deze aanbieders daarbij je IP-adres zien.",
+          ck_choice_h: "Jouw keuzes",
+          ck_choice_p: "Zet optionele categorieën hieronder aan of uit. Je kunt altijd van gedachten veranderen en je bereikt deze pagina ook via het cookie-icoon rechtsonder.",
+          ck_status: "Huidige status:", ck_save: "Mijn keuzes opslaan", ck_all: "Alles accepteren", ck_nec: "Alleen noodzakelijke", ck_wd: "Toestemming intrekken",
+          ck_browser_h: "Cookies beheren in je browser",
+          ck_browser_p: "In de meeste browsers kun je cookies bekijken, blokkeren of verwijderen via de instellingen. Als je alle cookies blokkeert, werken sommige onderdelen van de site mogelijk niet en word je misschien opnieuw om je keuze gevraagd.",
+          ck_contact_h: "Contact", ck_contact_p: "Vragen over dit beleid? Mail naar", ck_back: "← Terug naar de site",
+          ck_l_none: "Nog geen keuze gemaakt", ck_l_all: "Alle cookies geaccepteerd", ck_l_nec: "Alleen noodzakelijke cookies", ck_l_cus: "Eigen keuzes",
+          ck_saved: "Je keuzes zijn opgeslagen.", ck_withdrawn: "Toestemming ingetrokken. Optionele cookies zijn verwijderd.",
+          nf: "Onderzoek niet gevonden.", lang_aria: "Taal",
+        },
+        de: {
+          nav_home: "Start", nav_research: "Forschung", nav_about: "Über uns", nav_contact: "Kontakt",
+          nav_login: "Admin-Login", nav_dash: "Dashboard",
+          badge: "FORSCHUNGSPLATTFORM", h1a: "Erforschen.", h1b: "Verstehen.", h1c: "Verbessern.",
+          hero_p: "{name}{accent} veröffentlicht Forschungsberichte und Bildungsreports, die dir helfen, die Wissenschaft zu verstehen und die Belege zu entdecken.",
+          hero_btn: "Forschung entdecken",
+          latest_h: "Neueste Forschung", latest_empty: "Noch keine Forschung veröffentlicht.",
+          arch_h: "Forschungsarchiv", search_ph: "Forschung durchsuchen…", sort_new: "Neueste zuerst", sort_old: "Älteste zuerst",
+          all: "Alle", load_more: "Mehr laden", none: "Keine Forschung gefunden.", read_btn: "Forschung lesen", general: "Allgemein",
+          back: "← Zurück zur Forschung", published: "Veröffentlicht", updated: "Aktualisiert",
+          dl_h: "Den vollständigen Bericht herunterladen", refs_h: "Quellen & Literatur", back2: "Zurück zur Forschung",
+          about_h: "Über uns",
+          about: "Die Wissenschaft verstehen. Die Belege entdecken. {name}{accent} ist eine Plattform für Forschungspublikationen mit klaren, evidenzbasierten Berichten.",
+          contact_h: "Kontakt", contact_pre: "Du erreichst uns unter", contact_none: "Kontaktdaten folgen in Kürze.",
+          foot_l: "FORSCHUNGSPLATTFORM", foot_r: "Forschung. Wissenschaft. Wissen. · SEIT 2026", foot_cookie: "Cookie-Richtlinie",
+          ck_b_h: "Wir verwenden Cookies",
+          ck_b_p: "Wir verwenden einige Cookies, damit die Seite funktioniert und – nur mit deiner Zustimmung – um deine Einstellungen zu speichern und zu verstehen, wie die Seite genutzt wird.",
+          ck_b_link: "Cookie-Richtlinie", ck_b_all: "Alle akzeptieren", ck_b_nec: "Nur notwendige", ck_b_cus: "Anpassen",
+          ck_p_h: "Cookies auf {name}{accent}",
+          ck_p_p: "Cookies sind kleine Textdateien, die eine Website in deinem Browser speichert. Wir halten sie auf ein Minimum: eines für deine Auswahl, dazu optionale für Einstellungen und Analyse.",
+          ck_p_on: "An", ck_p_off: "Aus", ck_p_all: "Alle akzeptieren", ck_p_nec: "Nur notwendige",
+          ck_p_link: "Die vollständige Cookie-Richtlinie lesen →",
+          ck_c1_n: "Unbedingt erforderlich",
+          ck_c1_d: "Notwendig für den Betrieb der Seite: Speicherung deiner Cookie-Auswahl und, nur für Administratoren, die Anmeldung. Diese können nicht abgeschaltet werden.",
+          ck_c2_n: "Einstellungen",
+          ck_c2_d: "Speichert Anzeigeoptionen zwischen Besuchen, etwa die Sortierung auf der Forschungsseite und deine Sprache.",
+          ck_c3_n: "Analyse",
+          ck_c3_d: "Anonyme Besuchsstatistiken zur Verbesserung der Seite. Derzeit ist kein Analysetool installiert; dieser Schalter ist für den Fall vorbereitet, dass eines hinzukommt.",
+          ck_h: "Cookie-Richtlinie", ck_upd: "Zuletzt aktualisiert am 6. Dezember 2026",
+          ck_what_h: "Was sind Cookies?",
+          ck_what_p: "Cookies sind kleine Textdateien, die eine Website in deinem Browser speichert. Ähnliche Technologien wie Local Storage funktionieren fast genauso. Sie helfen einer Seite, sich zu merken, wer du bist oder was du gewählt hast, und manche sind für den Betrieb unverzichtbar.",
+          ck_use_h: "Was wir verwenden",
+          ck_thead: "Name | Typ | Kategorie | Zweck | Laufzeit",
+          ck_table: "explained_cookie_consent | Cookie (Erstanbieter) | Unbedingt erforderlich | Speichert deine Cookie-Auswahl, damit wir nicht erneut fragen. | 6 Monate\nexplained_prefs | Cookie (Erstanbieter) | Einstellungen | Merkt sich deine gewählte Sortierung und Sprache. Wird nur gesetzt, wenn du Einstellungen erlaubst. | 12 Monate\nsb-…-auth-token | Local Storage (Supabase) | Unbedingt erforderlich | Hält Administratoren angemeldet. Wird nur bei einer Admin-Anmeldung erzeugt; normale Besucher erhalten es nie. | Bis zur Abmeldung",
+          ck_use_p: "Wir verwenden keine Werbe- oder seitenübergreifenden Tracking-Cookies und verkaufen deine Daten nicht.",
+          ck_third_h: "Dienste von Drittanbietern",
+          ck_third: "Supabase: speichert und liefert die Forschungsinhalte aus und übernimmt die Administrator-Anmeldung.\nGoogle Fonts und jsDelivr: liefern Schriftarten und Code-Bibliotheken. Wie bei jeder Webanfrage können diese Anbieter dabei deine IP-Adresse sehen.",
+          ck_choice_h: "Deine Auswahl",
+          ck_choice_p: "Schalte optionale Kategorien unten ein oder aus. Du kannst deine Meinung jederzeit ändern und diese Seite auch über das Cookie-Symbol unten rechts erreichen.",
+          ck_status: "Aktueller Status:", ck_save: "Meine Auswahl speichern", ck_all: "Alle akzeptieren", ck_nec: "Nur notwendige", ck_wd: "Einwilligung widerrufen",
+          ck_browser_h: "Cookies im Browser verwalten",
+          ck_browser_p: "In den meisten Browsern kannst du Cookies in den Einstellungen ansehen, blockieren oder löschen. Wenn du alle Cookies blockierst, funktionieren manche Teile der Seite eventuell nicht und du wirst möglicherweise erneut nach deiner Auswahl gefragt.",
+          ck_contact_h: "Kontakt", ck_contact_p: "Fragen zu dieser Richtlinie? Schreib an", ck_back: "← Zurück zur Seite",
+          ck_l_none: "Noch keine Auswahl getroffen", ck_l_all: "Alle Cookies akzeptiert", ck_l_nec: "Nur notwendige Cookies", ck_l_cus: "Eigene Auswahl",
+          ck_saved: "Deine Auswahl wurde gespeichert.", ck_withdrawn: "Einwilligung widerrufen. Optionale Cookies wurden gelöscht.",
+          nf: "Forschung nicht gefunden.", lang_aria: "Sprache",
+        },
+        fr: {
+          nav_home: "Accueil", nav_research: "Recherche", nav_about: "À propos", nav_contact: "Contact",
+          nav_login: "Connexion admin", nav_dash: "Tableau de bord",
+          badge: "PLATEFORME DE RECHERCHE", h1a: "Rechercher.", h1b: "Comprendre.", h1c: "Progresser.",
+          hero_p: "{name}{accent} publie des recherches et des rapports pédagogiques pour vous aider à comprendre la science et explorer les preuves.",
+          hero_btn: "Explorer la recherche",
+          latest_h: "Dernières recherches", latest_empty: "Aucune recherche publiée pour le moment.",
+          arch_h: "Archives de recherche", search_ph: "Rechercher…", sort_new: "Plus récents d'abord", sort_old: "Plus anciens d'abord",
+          all: "Tout", load_more: "Afficher plus", none: "Aucune recherche trouvée.", read_btn: "Lire la recherche", general: "Général",
+          back: "← Retour à la recherche", published: "Publié le", updated: "Mis à jour le",
+          dl_h: "Télécharger le rapport complet", refs_h: "Sources et références", back2: "Retour à la recherche",
+          about_h: "À propos",
+          about: "Comprendre la science. Explorer les preuves. {name}{accent} est une plateforme de publication scientifique dédiée à des rapports clairs et fondés sur les preuves.",
+          contact_h: "Contact", contact_pre: "Vous pouvez nous joindre à", contact_none: "Coordonnées bientôt disponibles.",
+          foot_l: "PLATEFORME DE RECHERCHE", foot_r: "Recherche. Science. Savoir. · DEPUIS 2026", foot_cookie: "Politique de cookies",
+          ck_b_h: "Nous utilisons des cookies",
+          ck_b_p: "Nous utilisons quelques cookies pour faire fonctionner le site et, uniquement si vous l'acceptez, pour mémoriser vos préférences et comprendre comment le site est utilisé.",
+          ck_b_link: "Politique de cookies", ck_b_all: "Tout accepter", ck_b_nec: "Nécessaires uniquement", ck_b_cus: "Personnaliser",
+          ck_p_h: "Cookies sur {name}{accent}",
+          ck_p_p: "Les cookies sont de petits fichiers texte qu'un site enregistre dans votre navigateur. Nous les limitons au minimum : un pour mémoriser votre choix, plus des cookies optionnels pour les préférences et l'analyse.",
+          ck_p_on: "Activé", ck_p_off: "Désactivé", ck_p_all: "Tout accepter", ck_p_nec: "Nécessaires uniquement",
+          ck_p_link: "Lire la politique de cookies complète →",
+          ck_c1_n: "Strictement nécessaires",
+          ck_c1_d: "Indispensables au fonctionnement du site : mémoriser votre choix de cookies et, pour les administrateurs uniquement, maintenir la connexion. Ils ne peuvent pas être désactivés.",
+          ck_c2_n: "Préférences",
+          ck_c2_d: "Mémorisent vos choix d'affichage d'une visite à l'autre, comme l'ordre de tri sur la page de recherche et votre langue.",
+          ck_c3_n: "Analytique",
+          ck_c3_d: "Statistiques de visite anonymes pour améliorer le site. Aucun outil d'analyse n'est installé actuellement ; ce commutateur est prêt pour le jour où il en sera ajouté un.",
+          ck_h: "Politique de cookies", ck_upd: "Dernière mise à jour le 6 décembre 2026",
+          ck_what_h: "Que sont les cookies ?",
+          ck_what_p: "Les cookies sont de petits fichiers texte qu'un site enregistre dans votre navigateur. Des technologies similaires, comme le stockage local, fonctionnent à peu près de la même façon. Ils aident un site à se souvenir de vous ou de vos choix, et certains sont essentiels à son fonctionnement.",
+          ck_use_h: "Ce que nous utilisons",
+          ck_thead: "Nom | Type | Catégorie | Finalité | Durée",
+          ck_table: "explained_cookie_consent | Cookie (propre au site) | Strictement nécessaire | Enregistre vos choix de cookies pour que nous ne les redemandions pas. | 6 mois\nexplained_prefs | Cookie (propre au site) | Préférences | Mémorise votre ordre de tri et votre langue. Défini uniquement si vous autorisez les Préférences. | 12 mois\nsb-…-auth-token | Stockage local (Supabase) | Strictement nécessaire | Maintient la connexion des administrateurs. Créé uniquement lors de la connexion d'un admin ; les visiteurs ordinaires ne le reçoivent jamais. | Jusqu'à la déconnexion",
+          ck_use_p: "Nous n'utilisons ni cookies publicitaires ni cookies de suivi intersites, et nous ne vendons pas vos données.",
+          ck_third_h: "Services tiers",
+          ck_third: "Supabase: stocke et diffuse le contenu de recherche et gère la connexion des administrateurs.\nGoogle Fonts et jsDelivr: fournissent des polices et des bibliothèques de code. Comme pour toute requête web, ces prestataires peuvent voir votre adresse IP.",
+          ck_choice_h: "Vos choix",
+          ck_choice_p: "Activez ou désactivez les catégories optionnelles ci-dessous. Vous pouvez changer d'avis à tout moment et accéder à cette page via l'icône de cookie en bas à droite.",
+          ck_status: "Statut actuel :", ck_save: "Enregistrer mes choix", ck_all: "Tout accepter", ck_nec: "Nécessaires uniquement", ck_wd: "Retirer mon consentement",
+          ck_browser_h: "Gérer les cookies dans votre navigateur",
+          ck_browser_p: "La plupart des navigateurs permettent d'afficher, de bloquer ou de supprimer les cookies dans leurs paramètres. Bloquer tous les cookies peut empêcher certaines parties du site de fonctionner et votre choix pourra vous être redemandé.",
+          ck_contact_h: "Contact", ck_contact_p: "Des questions sur cette politique ? Écrivez à", ck_back: "← Retour au site",
+          ck_l_none: "Aucun choix effectué", ck_l_all: "Tous les cookies acceptés", ck_l_nec: "Cookies nécessaires uniquement", ck_l_cus: "Choix personnalisés",
+          ck_saved: "Vos choix ont été enregistrés.", ck_withdrawn: "Consentement retiré. Les cookies optionnels ont été supprimés.",
+          nf: "Recherche introuvable.", lang_aria: "Langue",
+        },
+        es: {
+          nav_home: "Inicio", nav_research: "Investigación", nav_about: "Acerca de", nav_contact: "Contacto",
+          nav_login: "Acceso admin", nav_dash: "Panel",
+          badge: "PLATAFORMA DE INVESTIGACIÓN", h1a: "Investiga.", h1b: "Comprende.", h1c: "Mejora.",
+          hero_p: "{name}{accent} publica investigaciones e informes educativos que te ayudan a entender la ciencia y explorar la evidencia.",
+          hero_btn: "Explorar investigación",
+          latest_h: "Última investigación", latest_empty: "Aún no hay investigaciones publicadas.",
+          arch_h: "Archivo de investigación", search_ph: "Buscar investigación…", sort_new: "Más recientes primero", sort_old: "Más antiguos primero",
+          all: "Todo", load_more: "Cargar más", none: "No se encontró ninguna investigación.", read_btn: "Leer investigación", general: "General",
+          back: "← Volver a investigación", published: "Publicado", updated: "Actualizado",
+          dl_h: "Descarga el informe completo", refs_h: "Fuentes y referencias", back2: "Volver a investigación",
+          about_h: "Acerca de",
+          about: "Comprende la ciencia. Explora la evidencia. {name}{accent} es una plataforma de publicación científica dedicada a informes claros y basados en la evidencia.",
+          contact_h: "Contacto", contact_pre: "Puedes escribirnos a", contact_none: "Los datos de contacto estarán disponibles pronto.",
+          foot_l: "PLATAFORMA DE INVESTIGACIÓN", foot_r: "Investigación. Ciencia. Conocimiento. · DESDE 2026", foot_cookie: "Política de cookies",
+          ck_b_h: "Usamos cookies",
+          ck_b_p: "Usamos unas pocas cookies para que el sitio funcione y, solo si aceptas, para recordar tus preferencias y entender cómo se usa el sitio.",
+          ck_b_link: "Política de cookies", ck_b_all: "Aceptar todas", ck_b_nec: "Solo necesarias", ck_b_cus: "Personalizar",
+          ck_p_h: "Cookies en {name}{accent}",
+          ck_p_p: "Las cookies son pequeños archivos de texto que un sitio web guarda en tu navegador. Las reducimos al mínimo: una para recordar tu elección, más otras opcionales para preferencias y analítica.",
+          ck_p_on: "Sí", ck_p_off: "No", ck_p_all: "Aceptar todas", ck_p_nec: "Solo necesarias",
+          ck_p_link: "Leer la política de cookies completa →",
+          ck_c1_n: "Estrictamente necesarias",
+          ck_c1_d: "Necesarias para que el sitio funcione: recordar tu elección de cookies y, solo para administradores, mantener la sesión iniciada. No se pueden desactivar.",
+          ck_c2_n: "Preferencias",
+          ck_c2_d: "Recuerdan opciones de visualización entre visitas, como el orden en la página de investigación y tu idioma.",
+          ck_c3_n: "Analítica",
+          ck_c3_d: "Estadísticas de visitas anónimas que ayudan a mejorar el sitio. Ahora mismo no hay ninguna herramienta de analítica instalada; este interruptor está listo para cuando se añada una.",
+          ck_h: "Política de cookies", ck_upd: "Última actualización: 6 de diciembre de 2026",
+          ck_what_h: "¿Qué son las cookies?",
+          ck_what_p: "Las cookies son pequeños archivos de texto que un sitio web guarda en tu navegador. Tecnologías similares, como el almacenamiento local, funcionan de forma muy parecida. Ayudan al sitio a recordar quién eres o qué elegiste, y algunas son esenciales para que funcione.",
+          ck_use_h: "Qué usamos",
+          ck_thead: "Nombre | Tipo | Categoría | Finalidad | Duración",
+          ck_table: "explained_cookie_consent | Cookie (propia) | Estrictamente necesaria | Guarda tus elecciones de cookies para no volver a preguntarte. | 6 meses\nexplained_prefs | Cookie (propia) | Preferencias | Recuerda el orden y el idioma que elegiste. Solo se crea si permites Preferencias. | 12 meses\nsb-…-auth-token | Almacenamiento local (Supabase) | Estrictamente necesaria | Mantiene a los administradores con la sesión iniciada. Solo se crea cuando un admin inicia sesión; los visitantes normales nunca la reciben. | Hasta cerrar sesión",
+          ck_use_p: "No usamos cookies publicitarias ni de seguimiento entre sitios, y no vendemos tus datos.",
+          ck_third_h: "Servicios de terceros",
+          ck_third: "Supabase: almacena y entrega el contenido de investigación y gestiona el inicio de sesión de administradores.\nGoogle Fonts y jsDelivr: ofrecen tipografías y bibliotecas de código. Como en cualquier petición web, estos proveedores pueden ver tu dirección IP.",
+          ck_choice_h: "Tus opciones",
+          ck_choice_p: "Activa o desactiva las categorías opcionales a continuación. Puedes cambiar de opinión en cualquier momento y también acceder a esta página desde el icono de cookie en la esquina inferior derecha.",
+          ck_status: "Estado actual:", ck_save: "Guardar mis opciones", ck_all: "Aceptar todas", ck_nec: "Solo necesarias", ck_wd: "Retirar consentimiento",
+          ck_browser_h: "Controlar las cookies en tu navegador",
+          ck_browser_p: "La mayoría de los navegadores permiten ver, bloquear o eliminar cookies en su configuración. Bloquear todas las cookies puede impedir que algunas partes del sitio funcionen y es posible que se te vuelva a pedir tu elección.",
+          ck_contact_h: "Contacto", ck_contact_p: "¿Preguntas sobre esta política? Escribe a", ck_back: "← Volver al sitio",
+          ck_l_none: "Aún no has elegido", ck_l_all: "Todas las cookies aceptadas", ck_l_nec: "Solo cookies necesarias", ck_l_cus: "Opciones personalizadas",
+          ck_saved: "Tus opciones se han guardado.", ck_withdrawn: "Consentimiento retirado. Se eliminaron las cookies opcionales.",
+          nf: "Investigación no encontrada.", lang_aria: "Idioma",
+        },
+      };
+      let lang = "en";
+      /* admin pages and the website editor always stay in English */
+      const langNow = () => (/^#admin|^#login/.test(location.hash || "") ? "en" : lang);
+      /* translation for key k, unless the admin customised that text in the editor */
+      const trOk = (k) => {
+        const l = langNow();
+        if (l == "en") return null;
+        const v = (TR[l] || {})[k];
+        if (v == null) return null;
+        const c = site.t[k];
+        return c !== undefined && c !== DEF[k] ? null : v;
+      };
+      const rawL = (k) => trOk(k) ?? raw(k);
+      const uiT = (k) => (TR[langNow()] || {})[k] ?? UI_EN[k];
       const tx = (k) =>
         esc(
-          String(raw(k))
+          String(rawL(k))
             .replace(/\{name\}/g, raw("name"))
             .replace(/\{accent\}/g, raw("accent")),
         );
+      function setLang(l) {
+        if (!LANGS[l]) return;
+        lang = l;
+        cc.pref("lang", l);
+        render();
+      }
 
 
       /* ========== 3. THEME ========== */
@@ -2720,9 +3022,9 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
         '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path d="M32 4C17 4 4 16 4 32s13 28 28 28 28-13 28-28c0-2-.2-3.4-.5-4.6-5.5-.4-10-4.3-11.2-9.6-5.6-.6-9.8-5-10.6-10.2C36.5 4.9 34.3 4 32 4z" fill="#d9954a"/><path d="M32 4C17 4 4 16 4 32c0 3 .5 5.8 1.3 8.5C10 52 20 58 32 58c-9-6-14-16-12-26S26 8 32 4z" fill="#e8a95c" opacity=".55"/><circle cx="22" cy="24" r="4" fill="#5a3418"/><circle cx="36" cy="36" r="4.5" fill="#5a3418"/><circle cx="20" cy="42" r="3.5" fill="#5a3418"/><circle cx="44" cy="46" r="3" fill="#5a3418"/><circle cx="33" cy="20" r="2.5" fill="#5a3418"/><circle cx="50" cy="34" r="2.5" fill="#5a3418"/></svg>';
       /* category texts come from the editable texts (Website Editor > Content) */
       const ckCats = () => [
-        { k: "necessary", n: raw("ck_c1_n"), lock: 1, d: raw("ck_c1_d") },
-        { k: "preferences", n: raw("ck_c2_n"), d: raw("ck_c2_d") },
-        { k: "analytics", n: raw("ck_c3_n"), d: raw("ck_c3_d") },
+        { k: "necessary", n: rawL("ck_c1_n"), lock: 1, d: rawL("ck_c1_d") },
+        { k: "preferences", n: rawL("ck_c2_n"), d: rawL("ck_c2_d") },
+        { k: "analytics", n: rawL("ck_c3_n"), d: rawL("ck_c3_d") },
       ];
 
       const cc = (() => {
@@ -2755,12 +3057,12 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
         const has = (k) => k == "necessary" || !!(st && st[k]);
         const label = () =>
           !st
-            ? "No choice made yet"
+            ? uiT("ck_l_none")
             : st.preferences && st.analytics
-              ? "All cookies accepted"
+              ? uiT("ck_l_all")
               : !st.preferences && !st.analytics
-                ? "Necessary cookies only"
-                : "Custom choices";
+                ? uiT("ck_l_nec")
+                : uiT("ck_l_cus");
         const pref = (k, v) => {
           if (!has("preferences")) return;
           const o = rdc(PK) || {};
@@ -2803,12 +3105,15 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
         function save(p, a, msg) {
           st = { v: CKV, preferences: !!p, analytics: !!a, t: new Date().toISOString().slice(0, 10) };
           wr(CK, JSON.stringify(st), 180);
-          if (st.preferences) pref("sort", sort);
+          if (st.preferences) {
+            pref("sort", sort);
+            pref("lang", lang);
+          }
           else rm(PK);
           /* Hook: load your analytics script here when has('analytics') is true */
           document.dispatchEvent(new CustomEvent("cookie-consent", { detail: st }));
           ui();
-          syncPage(msg || "✓ Your choices have been saved.");
+          syncPage(msg || "✓ " + uiT("ck_saved"));
         }
         function mount() {
           root = document.createElement("div");
@@ -2834,6 +3139,8 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
         if (has("preferences")) {
           const s = prefGet("sort");
           if (s == "new" || s == "old") sort = s;
+          const lg0 = prefGet("lang");
+          if (LANGS[lg0]) lang = lg0;
         }
         return {
           has,
@@ -2855,7 +3162,7 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
             rm(PK);
             st = null;
             ui();
-            syncPage("Consent withdrawn. Optional cookies were deleted.");
+            syncPage(uiT("ck_withdrawn"));
           },
           tog: () => {
             isOpen = !isOpen;
@@ -2880,7 +3187,7 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
           String(l)
             .split("|")
             .map((x) => x.trim());
-        const rows = String(raw("ck_table"))
+        const rows = String(rawL("ck_table"))
           .split("\n")
           .map((l) => l.trim())
           .filter(Boolean)
@@ -2894,13 +3201,13 @@ ${CF.map(([c, l]) => cl(c, l)).join("")}
         const P = 'style="white-space:pre-line"';
         return `<section class="sec"><div class="w art"><h1>${tx("ck_h")}</h1><p class="meta"><span>${tx("ck_upd")}</span></p>
 <div class="body"><h2>${tx("ck_what_h")}</h2><p ${P}>${tx("ck_what_p")}</p>
-<h2>${tx("ck_use_h")}</h2><div class="cc-tbl"><table><tr>${cells(raw("ck_thead"))
+<h2>${tx("ck_use_h")}</h2><div class="cc-tbl"><table><tr>${cells(rawL("ck_thead"))
           .map((h) => `<th>${esc(h)}</th>`)
           .join(
             "",
           )}</tr>${rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>
 <p ${P}>${tx("ck_use_p")}</p>
-<h2>${tx("ck_third_h")}</h2><ul>${String(raw("ck_third"))
+<h2>${tx("ck_third_h")}</h2><ul>${String(rawL("ck_third"))
           .split("\n")
           .map((l) => l.trim())
           .filter(Boolean)
@@ -2970,9 +3277,36 @@ ${ckCats().map(row).join("")}
         return `<div class="card" onclick="go('r-${r.id}')"><div class="th" style="${r.cover ? `background-image:url('${esc(r.cover)}')` : ""}"></div><div class="cb"><div class="meta"><span class="tag">${esc(r.cat) || tx("general")}</span><span>${fd(r.date)}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.desc)}</p><span class="btn s o" style="align-self:flex-start">${tx("read_btn")}</span></div></div>`;
       }
       const none = (t) => `<div class="empty">${t}</div>`;
+      /* Flag icons as inline SVG (emoji flags do not render on Windows) */
+      const FLAGS = {
+        en: '<svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#C8102E" stroke-width="6"/></svg>',
+        nl: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#21468B"/><rect width="3" height="1.34" fill="#fff"/><rect width="3" height="0.67" fill="#AE1C28"/></svg>',
+        de: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#FFCE00"/><rect width="3" height="1.34" fill="#DD0000"/><rect width="3" height="0.67" fill="#000"/></svg>',
+        fr: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#EF4135"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/></svg>',
+        es: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/></svg>',
+      };
+      const flag = (k) => `<span class="flag">${FLAGS[k] || ""}</span>`;
+      function langPick(h) {
+        if (h == "login" || h.startsWith("admin")) return "";
+        return `<div class="lang" id="lang"><button type="button" class="lang-btn" aria-haspopup="listbox" aria-label="${esc(uiT("lang_aria"))}" onclick="langTog(event)">${flag(lang)}<span class="lang-n">${LANGS[lang]}</span><span class="lang-c">▾</span></button><ul class="lang-m" role="listbox">${Object.entries(LANGS)
+          .map(
+            ([k, n]) =>
+              `<li role="option" aria-selected="${k == lang}" class="${k == lang ? "on" : ""}" tabindex="0" onclick="setLang('${k}')" onkeydown="if(event.key=='Enter')setLang('${k}')">${flag(k)}<span>${n}</span></li>`,
+          )
+          .join("")}</ul></div>`;
+      }
+      function langTog(e) {
+        e.stopPropagation();
+        const l = $("#lang");
+        if (l) l.classList.toggle("open");
+      }
+      document.addEventListener("click", () => {
+        const l = $("#lang");
+        if (l) l.classList.remove("open");
+      });
       function nav(h) {
         const a = (k, t) => `<a class="l ${h == k ? "on" : ""}" href="#${k}">${t}</a>`;
-        return `<nav><div class="w">${lg()}<span class="sp"></span>${a("home", tx("nav_home"))}${a("research", tx("nav_research"))}${a("about", tx("nav_about"))}${a("contact", tx("nav_contact"))}<a class="btn s" href="#${isAdmin ? "admin" : "login"}">${isAdmin ? tx("nav_dash") : tx("nav_login")}</a></div></nav>`;
+        return `<nav><div class="w">${lg()}<span class="sp"></span>${a("home", tx("nav_home"))}${a("research", tx("nav_research"))}${a("about", tx("nav_about"))}${a("contact", tx("nav_contact"))}${langPick(h)}<a class="btn s" href="#${isAdmin ? "admin" : "login"}">${isAdmin ? tx("nav_dash") : tx("nav_login")}</a></div></nav>`;
       }
       const foot = () =>
         `<footer><div class="w"><span class="badge" style="margin:0">${tx("foot_l")}</span><a href="#cookies">${tx("foot_cookie")}</a><span>${tx("foot_r")}</span></div></footer>`;
@@ -3074,7 +3408,7 @@ ${ckCats().map(row).join("")}
         }
         if (h.startsWith("r-")) {
           const r = pub.find((x) => x.id == h.slice(2));
-          return r ? article(r) : `<div class="art">${none("Research not found.")}</div>`;
+          return r ? article(r) : `<div class="art">${none(uiT("nf"))}</div>`;
         }
         return "";
       }
@@ -3310,6 +3644,7 @@ ${ckCats().map(row).join("")}
         $("#cu").textContent = adm ? "" : (site.css || "") + "\n" + elCss("");
         // Keep the keyword-rich <title> on public pages; short name only in admin
         document.title = adm ? raw("name") + raw("accent") : SEO_TITLE;
+        document.documentElement.lang = langNow();
         app.innerHTML = b;
         fxSync(document.body, adm ? null : curS(), true);
         if (edt) initEditor();
