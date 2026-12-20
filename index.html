@@ -15,44 +15,107 @@
     <meta name="copyright" content="ExplainedLab (explainedlab.nl)" />
 
     <!-- ===== SEO (Google, Bing) ===== -->
-    <title>ExplainedLab - Science-Based Human Biology Research &amp; Performance</title>
+    <title>ExplainedLab — Human Biology, Performance &amp; Health Research</title>
     <meta
       name="description"
-      content="ExplainedLab publishes independent, evidence-based research on human biology, physiology, sports performance, nutrition and physical health. Clear explanations backed by scientific sources."
+      content="Evidence-based research on human biology, muscle growth, steroids, testosterone, nutrition and training performance — explained with scientific sources."
     />
-    <!-- Google ignores this tag and Bing gives it little weight; kept only as a harmless extra -->
+    <!-- Google ignores the meta keywords tag; Bing/Yandex give it only slight weight.
+         The keywords that actually help rankings are also placed in the title, description,
+         headings, visible fallback content and JSON-LD structured data. -->
     <meta
       name="keywords"
-      content="human biology, science-based research, evidence-based health, physiology, performance optimization, sports science, nutrition science, physical health, exercise science, health research"
+      content="explainedlab, explained lab, human biology, human biology research, evidence-based research, science-based health, performance optimization, physical health, sports science, exercise science, physiology, metabolism, hormones, endocrine system, muscle growth, muscle hypertrophy, how to build muscle, muscle protein synthesis, strength training, resistance training, hypertrophy training, progressive overload, bodybuilding science, natural bodybuilding, steroids, anabolic steroids, trenbolone, testosterone, testosterone optimization, steroid side effects, steroid cycle, post cycle therapy, PCT, SARMs, peptides, growth hormone, HGH, performance-enhancing drugs, PEDs, harm reduction, hormone health, men's health, sports nutrition, nutrition science, protein intake, creatine, creatine monohydrate, supplements, evidence-based supplements, diet, bulking, cutting, body recomposition, fat loss, recovery, sleep, cortisol, metabolic health, longevity, cardiovascular health, research explained, fitness myths, explainedlab.nl"
     />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 
-    <meta property="og:title" content="ExplainedLab - Science-Based Human Biology Research &amp; Performance" />
+    <meta property="og:title" content="ExplainedLab — Human Biology, Performance &amp; Health Research" />
     <meta
       property="og:description"
-      content="Independent, evidence-based research on human biology, performance optimization and physical health."
+      content="Evidence-based research on human biology, muscle growth, steroids, testosterone, nutrition and training performance — explained with scientific sources."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ExplainedLab" />
     <meta property="og:url" content="https://explainedlab.nl/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:locale:alternate" content="de_DE" />
     <link rel="canonical" href="https://explainedlab.nl/" />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="ExplainedLab — Human Biology, Performance &amp; Health Research" />
+    <meta
+      name="twitter:description"
+      content="Evidence-based research on human biology, muscle growth, steroids, testosterone, nutrition and training performance."
+    />
     <meta name="theme-color" content="#f3f3f1" />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "ExplainedLab",
-        "url": "https://explainedlab.nl/",
-        "description": "Independent, science-based knowledge platform about human biology, performance optimization and physical health.",
-        "inLanguage": "en",
-        "keywords": "human biology, evidence-based research, performance optimization, physical health"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://explainedlab.nl/#website",
+            "url": "https://explainedlab.nl/",
+            "name": "ExplainedLab",
+            "alternateName": ["Explained Lab", "ExplainedLab.nl"],
+            "description": "Independent, evidence-based research on human biology, muscle growth, hormones, nutrition, training and physical performance.",
+            "inLanguage": ["en", "nl", "de", "fr", "es"],
+            "publisher": { "@id": "https://explainedlab.nl/#organization" },
+            "keywords": "human biology, muscle growth, steroids, testosterone, sports nutrition, strength training, performance, physical health",
+            "about": [
+              "human biology",
+              "physiology",
+              "muscle growth",
+              "anabolic steroids",
+              "testosterone",
+              "sports nutrition",
+              "strength training",
+              "physical health"
+            ]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://explainedlab.nl/#organization",
+            "name": "ExplainedLab",
+            "url": "https://explainedlab.nl/",
+            "description": "Independent science-based knowledge platform about human biology, performance optimization and physical health.",
+            "knowsAbout": [
+              "human biology",
+              "human physiology",
+              "muscle hypertrophy",
+              "muscle protein synthesis",
+              "strength training",
+              "resistance training",
+              "sports nutrition",
+              "protein intake",
+              "creatine",
+              "dietary supplements",
+              "anabolic steroids",
+              "testosterone",
+              "trenbolone",
+              "steroid side effects",
+              "post cycle therapy",
+              "SARMs",
+              "peptides",
+              "hormone health",
+              "testosterone optimization",
+              "men's health",
+              "sleep and recovery",
+              "cortisol",
+              "metabolic health",
+              "body composition",
+              "fat loss",
+              "longevity",
+              "cardiovascular health"
+            ]
+          }
+        ]
       }
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
     <!-- ===== Fonts: neutral sans, editorial serif, mono labels ===== -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -63,7 +126,11 @@
     />
 
     <!-- ===== Styles ===== -->
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/public.css" />
+    <link rel="stylesheet" href="css/cookies.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/editor.css" />
     <style id="cu"></style>
   </head>
   <body class="sk">
@@ -73,14 +140,33 @@
       <h1>Science-Based Human Biology Research: Performance, Physiology &amp; Health</h1>
       <p>
         ExplainedLab is an independent knowledge platform publishing evidence-based research on human biology,
-        performance optimization, nutrition and physical health, with clear explanations and cited scientific
-        sources.
+        muscle growth, steroids and hormones, sports nutrition, training performance and physical health — with
+        clear explanations and cited scientific sources.
+      </p>
+      <h2>What we cover</h2>
+      <ul>
+        <li><strong>Muscle growth &amp; training:</strong> muscle hypertrophy, muscle protein synthesis, strength training, progressive overload and recovery.</li>
+        <li><strong>Steroids &amp; hormones:</strong> anabolic steroids, testosterone, trenbolone, steroid side effects, PCT and harm reduction.</li>
+        <li><strong>Nutrition &amp; supplements:</strong> protein intake, creatine, caffeine, evidence-based supplements and diet science.</li>
+        <li><strong>Health &amp; performance:</strong> sleep, cortisol, metabolic health, testosterone optimization, fat loss and longevity.</li>
+      </ul>
+      <p>
+        Browse the <a href="#research">research archive</a>, read <a href="#about">about ExplainedLab</a> or
+        <a href="#contact">contact us</a> with questions and corrections.
       </p>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 
     <!-- ===== App scripts (order matters: each file shares the global scope) ===== -->
-    <script src="app.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/texts.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/element-styles.js"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/cookies.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/app.js"></script>
   </body>
 </html>
